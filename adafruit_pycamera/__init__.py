@@ -679,7 +679,13 @@ See Learn Guide."""
 
     def deinit_display(self):
         """Release the TFT display"""
-        # construct displayio by hand
+        # In CircuitPython 11+, release_displays() only releases
+        # supervisor.runtime.display and built-in displays, not ones created by
+        # user code, so deinit the display and bus we created to free their pins.
+        if self.display is not None and hasattr(self.display, "deinit"):
+            self.display.deinit()
+        if self._display_bus is not None and hasattr(self._display_bus, "deinit"):
+            self._display_bus.deinit()
         displayio.release_displays()
         self._display_bus = None
         self.display = None
