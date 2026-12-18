@@ -44,6 +44,7 @@ autodoc_mock_imports = [
     "neopixel",
     "sdcardio",
     "storage",
+    "supervisor",
     "terminalio",
     "ulab",
 ]
