@@ -7,6 +7,7 @@
 import gc
 import os
 import struct
+import sys
 import time
 
 try:
@@ -27,6 +28,7 @@ import neopixel
 import pwmio
 import sdcardio
 import storage
+import supervisor
 import terminalio
 from adafruit_bus_device.i2c_device import I2CDevice
 from adafruit_debouncer import Button, Debouncer
@@ -208,7 +210,16 @@ class PyCameraBase:
     )
 
     def __init__(self) -> None:
-        displayio.release_displays()
+        # Release any display and its resources kept from an earlier run.
+        # The built-in display uses the TFT's pins, so release it too,
+        # even if it is not supervisor.runtime.display.
+        if sys.implementation.version[0] < 11:
+            displayio.release_displays()
+        else:
+            if supervisor.runtime.display:
+                supervisor.runtime.display.deinit()
+            if board.DISPLAY:
+                board.DISPLAY.deinit()
         self._i2c = board.I2C()
         self._spi = board.SPI()
         self._timestamp = time.monotonic()
@@ -656,7 +667,7 @@ See Learn Guide."""
     def init_display(self):
         """Initialize the TFT display"""
         # construct displayio by hand
-        displayio.release_displays()
+        self.deinit_display()
         self._display_bus = fourwire.FourWire(
             self._spi,
             command=board.TFT_DC,
@@ -674,6 +685,9 @@ See Learn Guide."""
             auto_refresh=False,
             backlight_pin=board.TFT_BACKLIGHT,
         )
+        # Show the REPL and errors on the TFT.
+        if sys.implementation.version[0] >= 11:
+            supervisor.runtime.display = self.display
         self.display.root_group = self.splash
         self.display.refresh()
 
@@ -686,7 +700,8 @@ See Learn Guide."""
             self.display.deinit()
         if self._display_bus is not None and hasattr(self._display_bus, "deinit"):
             self._display_bus.deinit()
-        displayio.release_displays()
+        if sys.implementation.version[0] < 11:
+            displayio.release_displays()
         self._display_bus = None
         self.display = None
 
