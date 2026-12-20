@@ -648,7 +648,7 @@ See Learn Guide."""
         if self.timelapse_rates[setting] < 60:
             self.timelapse_rate_label.text = f"{self.timelapse_rates[setting]:d} S"
         else:
-            self.timelapse_rate_label.text = f"{self.timelapse_rates[setting] / 60:d} M"
+            self.timelapse_rate_label.text = f"{self.timelapse_rates[setting] / 60:.1f} M"
         microcontroller.nvm[_NVM_TIMELAPSE_RATE] = setting
         self.display.refresh()
 
